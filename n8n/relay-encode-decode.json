@@ -1,0 +1,35 @@
+{
+  "name": "RELAY v1 - Encode and Decode",
+  "nodes": [
+    {
+      "parameters": {
+        "jsCode": "const input = $json;\nconst required = ['version', 'from', 'to', 'intent', 'ref'];\nfor (const key of required) {\n  if (input[key] === undefined || input[key] === null || input[key] === '') {\n    throw new Error(`RELAY_MISSING_${key.toUpperCase()}`);\n  }\n}\nconst payload = input.payload ?? {};\nconst payloadText = Object.entries(payload)\n  .map(([key, value]) => `${key}:${String(value).replaceAll(',', ';').replaceAll('|', '/')}`)\n  .join(',');\nconst wire = [input.version, input.from, input.to, input.intent, input.ref, payloadText].join('|');\nreturn [{ json: { ...input, relay_wire: wire } }];"
+      },
+      "id": "relay-encode",
+      "name": "RELAY Encode",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 260]
+    },
+    {
+      "parameters": {
+        "jsCode": "const wire = String($json.relay_wire ?? '');\nconst parts = wire.split('|');\nconst fail = (code, message) => ({ json: { relay_valid: false, relay_intent: 'ESC', relay_error: code, relay_message: message, relay_raw: wire } });\nif (parts.length !== 6) return [fail('MALFORMED', 'expected_six_fields')];\nconst [version, from, to, intent, ref, payloadText] = parts;\nconst supportedAgents = new Set(['SC', 'QL', 'CP', 'SH', 'LG', 'HR']);\nconst supportedIntents = new Set(['REQ', 'INF', 'QRY', 'ACK', 'ERR', 'ESC']);\nif (version !== '1') return [fail('UNKNOWN_VERSION', version)];\nif (!supportedAgents.has(from) || !supportedAgents.has(to)) return [fail('UNKNOWN_AGENT', `${from}_${to}`)];\nif (!supportedIntents.has(intent)) return [fail('UNKNOWN_INTENT', intent)];\nif (!ref || !/^[A-Za-z0-9_-]+$/.test(ref)) return [fail('MALFORMED', 'invalid_ref')];\nconst payload = {};\nif (payloadText) {\n  for (const pair of payloadText.split(',')) {\n    const [key, ...valueParts] = pair.split(':');\n    const value = valueParts.join(':');\n    if (!key || !value) return [fail('INVALID_PAYLOAD', pair)];\n    payload[key] = value;\n  }\n}\nreturn [{ json: { relay_valid: true, relay_version: Number(version), relay_from: from, relay_to: to, relay_intent: intent, relay_ref: ref, relay_payload: payload, relay_raw: wire } }];"
+      },
+      "id": "relay-decode",
+      "name": "RELAY Decode",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [760, 260]
+    }
+  ],
+  "connections": {
+    "RELAY Encode": {
+      "main": [[{"node": "RELAY Decode", "type": "main", "index": 0}]]
+    }
+  },
+  "active": false,
+  "settings": {},
+  "versionId": "relay-v1-starter",
+  "meta": {"templateCredsSetupCompleted": true},
+  "tags": []
+}

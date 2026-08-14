@@ -1,0 +1,37 @@
+{
+  "protocol_version": 1,
+  "codebook_version": "1.0.0",
+  "status": "active",
+  "agents": {
+    "SC": {"name": "SCOUT", "role": "finds and submits new work"},
+    "QL": {"name": "QUALIFIER", "role": "scores, classifies, and enriches work"},
+    "CP": {"name": "COLDPEN", "role": "produces outreach or task-specific drafts"},
+    "SH": {"name": "SHEPHERD", "role": "coordinates state transitions and follow-up actions"},
+    "LG": {"name": "LEDGER", "role": "records durable state and audit references"},
+    "HR": {"name": "HERALD", "role": "translates messages and routes escalation"}
+  },
+  "intents": {
+    "REQ": {"name": "request", "terminal": false},
+    "INF": {"name": "information_or_result", "terminal": false},
+    "QRY": {"name": "query_state", "terminal": false},
+    "ACK": {"name": "accepted_or_received", "terminal": false},
+    "ERR": {"name": "processing_error", "terminal": true},
+    "ESC": {"name": "human_escalation", "terminal": true}
+  },
+  "payload_keys": {
+    "L": {"name": "lead_id", "type": "identifier"},
+    "S": {"name": "score_percent", "type": "integer_0_100"},
+    "ACT": {"name": "requested_action", "type": "enum", "values": ["CALL", "EMAIL", "REVIEW", "HOLD"]},
+    "ST": {"name": "stage", "type": "enum", "values": ["NEW", "QUALIFIED", "DRAFTED", "FOLLOWUP", "WON", "LOST"]},
+    "E": {"name": "error_code", "type": "enum", "values": ["MALFORMED", "UNKNOWN_VERSION", "UNKNOWN_AGENT", "UNKNOWN_INTENT", "INVALID_PAYLOAD", "NOT_ALLOWED"]},
+    "MSG": {"name": "short_message", "type": "bounded_string"}
+  },
+  "routes": {
+    "SC": ["QL", "CP", "SH", "LG", "HR"],
+    "QL": ["CP", "SH", "LG", "HR"],
+    "CP": ["SH", "LG", "HR"],
+    "SH": ["LG", "HR"],
+    "LG": ["HR"],
+    "HR": ["SC", "QL", "CP", "SH", "LG"]
+  }
+}
