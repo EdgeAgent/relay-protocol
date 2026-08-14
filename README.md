@@ -86,7 +86,9 @@ Supported intents in version 1 are `REQ`, `INF`, `QRY`, `ACK`, `ERR`, and `ESC`.
 | [`codebook/relay-codebook.json`](./codebook/relay-codebook.json) | Versioned agent, intent, domain, and payload symbol table. |
 | [`examples/messages.md`](./examples/messages.md) | Valid requests, acknowledgements, results, queries, and escalations. |
 | [`n8n/relay-encode.json`](./n8n/relay-encode.json) | Importable n8n Code node logic for encoding a message. |
-| [`n8n/relay-decode.json`](./n8n/relay-decode.json) | Importable n8n Code node logic for decoding and validating a message. |
+| [`n8n/relay-encode-decode.json`](./n8n/relay-encode-decode.json) | Importable n8n Code node workflow for encoding and decoding messages. |
+| [`tests/relay-test-suite.js`](./tests/relay-test-suite.js) | Dependency-free 12-case validation suite for round trips, malformed input, and safe escalation. |
+| [`docs/testing.md`](./docs/testing.md) | Local and n8n test instructions with expected outputs. |
 | [`assets/relay-architecture.mmd`](./assets/relay-architecture.mmd) | Editable Mermaid source for the architecture visual. |
 
 ## n8n integration pattern
@@ -99,7 +101,7 @@ The recommended build order is intentionally small:
 4. Route decoded `ESC` messages to HERALD and a human review queue.
 5. Persist both the compact wire message and HERALD’s readable translation.
 
-The JSON files under [`n8n/`](./n8n) are starter Code node definitions. They are designed to be adapted to the operator’s Data Table schema rather than treated as a hidden hardcoded standard.
+The JSON file under [`n8n/`](./n8n) is a starter Code node workflow. The repository also includes a local test suite at [`tests/relay-test-suite.js`](./tests/relay-test-suite.js), which can be run with `node tests/relay-test-suite.js` and is designed to be adapted alongside the operator’s Data Table schema rather than treated as a hidden hardcoded standard.
 
 ## Status
 
